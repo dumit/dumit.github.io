@@ -153,7 +153,7 @@
         var it = x[1], img = it.m ? '<img src="' + esc(/^https?:/.test(it.m) ? it.m : '../' + it.m) + '" alt="" loading="lazy">' : '<span class="ph" style="--h:' + hue(it.t) + '"></span>';
         var meta = [it.s.map(function (s) { return secLabel[s]; }).join(', '), it.d].filter(Boolean).join(' · ');
         var inner = '<span class="thumb">' + img + '</span><span class="rt">' + esc(it.t) + (it.e && it.u ? ' <span class="ext">↗</span>' : '') + '<small>' + esc(meta.slice(0, 170)) + '</small></span><span class="ry">' + (it.y || '') + '</span>';
-        return it.u ? '<a class="hit" href="' + esc(it.e ? it.u : '../' + it.u) + '">' + inner + '</a>' : '<div class="hit">' + inner + '</div>';
+        return it.u ? '<a class="hit" href="' + esc(it.e ? it.u : '../' + it.u) + '"' + (it.e ? ' target="_blank" rel="noopener"' : '') + '>' + inner + '</a>' : '<div class="hit">' + inner + '</div>';
       }).join('');
       var U = new URLSearchParams(); if (st.q) U.set('q', st.q); if (st.s) U.set('in', st.s); if (st.g.length) U.set('tags', st.g.join(',')); if (st.sort) U.set('sort', st.sort);
       var qs = U.toString(); try { history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '')); } catch (e) {}
