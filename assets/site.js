@@ -1,7 +1,7 @@
 // dumit — the only script. Everything still reads without it; this adds the display panel,
 // list filters, and the Find page.
 (function () {
-  var d = document, root = d.documentElement, KEY = 'dumit-look';
+  var d = document, root = d.documentElement, KEY = (root.getAttribute('data-site') || 'dumit') + '-look';
   var look = {}; try { look = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
   var ZONES = ['tiles', 'every', 'near'];   // each has its own style, kept on its own element as data-tiles
   var STEPS = { fs: [0.85, 1.6, 0.075, '--fs'], lh: [0.85, 1.5, 0.075, '--lh'], tile: [0.6, 1.8, 0.15, '--tk'] };
