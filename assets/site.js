@@ -110,7 +110,9 @@
       if (grid && kind !== 'g') grid.querySelectorAll('.tile:not(.theme)[data-s]').forEach(function (t) { t.hidden = !ok(t); });
     });
   });
-  if (location.hash) { var target = d.getElementById(location.hash.slice(1)); if (target && target.tagName === 'DETAILS') target.open = true; }
+  // a link to one line of a list (…/landing-zones/#D016) opens that line
+  function openHash() { var target = location.hash && d.getElementById(decodeURIComponent(location.hash.slice(1))); if (target && target.tagName === 'DETAILS') { target.open = true; target.scrollIntoView({ block: 'center' }); } }
+  openHash(); window.addEventListener('hashchange', openHash);
 
   // ---- Find page
   var res = d.getElementById('results');
