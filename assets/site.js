@@ -51,7 +51,32 @@
     }
   });
   paint();
-  d.addEventListener('keydown', function (e) { var p = d.getElementById('display'); if (e.key === 'Escape' && p && !p.hidden) { p.hidden = true; } });
+  d.addEventListener('keydown', function (e) { var p = d.getElementById('display'); if (e.key === 'Escape' && p && !p.hidden) { p.hidden = true; } if (e.key === 'Escape') d.querySelectorAll('.tagsbtn[open]').forEach(function (x) { x.open = false; }); });
+  d.addEventListener('click', function (e) { d.querySelectorAll('.tagsbtn[open]').forEach(function (x) { if (!x.contains(e.target)) x.open = false; }); });
+
+  // ---- click a picture on a page (not a link): the whole picture, large, with its description under it
+  var big;
+  function bigClose() { if (big) { big.remove(); big = null; d.body.style.overflow = ''; if (big0) big0.focus(); } }
+  var big0;
+  d.addEventListener('click', function (e) {
+    if (big) { bigClose(); return; }
+    var img = e.target.closest && e.target.closest('main img');
+    // the Banner page style lays the title over the picture: a click on the title band (not on a link) opens the picture under it
+    if (!img && e.target.closest && e.target.closest('.arthead') && !e.target.closest('a, button')) {
+      var lead = e.target.closest('article').querySelector(':scope > .lead img'), r = lead && lead.getBoundingClientRect();
+      if (r && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) img = lead;
+    }
+    if (!img || img.closest('a, button, .tile, .grid, .badges, .sidecol .ord')) return;
+    e.preventDefault(); big0 = img;
+    big = d.createElement('div'); big.className = 'bigpic'; big.setAttribute('role', 'dialog'); big.setAttribute('aria-modal', 'true'); big.setAttribute('aria-label', img.alt || 'Picture');
+    var alt = img.getAttribute('alt') || '';
+    big.innerHTML = '<button type="button" class="bigx" aria-label="Close">×</button><figure><img alt=""><figcaption></figcaption></figure>';
+    big.querySelector('img').src = img.currentSrc || img.src; big.querySelector('img').alt = alt; big.querySelector('figcaption').textContent = alt;
+    d.body.append(big); d.body.style.overflow = 'hidden'; big.querySelector('.bigx').focus();
+  });
+  d.addEventListener('keydown', function (e) { if (big && (e.key === 'Escape' || e.key === 'Tab')) { e.preventDefault(); if (e.key === 'Escape') bigClose(); } });
+  function bigMark() { d.querySelectorAll('main img').forEach(function (i) { if (!i.closest('a, button, .tile, .grid, .badges')) i.classList.add('canbig'); }); }
+  if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', bigMark); else bigMark();
 
   // ---- cards without a picture: as tall as the tallest picture in their row, lettering shrunk until the title fits
   function cards() {
@@ -168,4 +193,48 @@
     var timer; q.addEventListener('input', function () { st.q = q.value; clearTimeout(timer); timer = setTimeout(run, 90); });
     drawFacets(); run();
   });
+
+  // ---- arrow keys through a guide, tag or section: a click on a thing in such a page remembers that page's things,
+  // in the order shown (with its filters); on the thing's page ← and → go to the one before and after, and ← on the first goes back
+  (function () {
+    var SK = KEY + '-seq', norm = function (u) { var x = new URL(u, location.href); return x.origin + x.pathname.replace(/index\.html$/, ''); };
+    function seen(el) { return !!(el.offsetParent || el.getClientRects().length); }
+    if (d.body.classList.contains('gridpage')) {
+      try { var back = JSON.parse(sessionStorage.getItem(SK + '-back') || 'null'); if (back && back.url === norm(location.href)) { sessionStorage.removeItem(SK + '-back'); addEventListener('load', function () { scrollTo(0, back.y); }); } } catch (e) {}
+      d.addEventListener('click', function (e) {
+        var a = e.target.closest && e.target.closest('main a[href]'); if (!a || a.target === '_blank' || a.classList.contains('theme')) return;
+        var links = [].slice.call(d.querySelectorAll('main a.tile:not(.theme), main details.row .acts a.btn:first-child')).filter(function (x) {
+          if (x.target === '_blank' || new URL(x.href).origin !== location.origin) return false;
+          var row = x.closest('details.row'); return row ? seen(row) : seen(x);
+        });
+        var list = [], have = {};
+        links.forEach(function (x) { var u = norm(x.href); if (!have[u]) { have[u] = 1; list.push(u); } });
+        if (list.indexOf(norm(a.href)) < 0) return;
+        var h = d.querySelector('.here h1');
+        try { sessionStorage.setItem(SK, JSON.stringify({ from: norm(location.href), y: scrollY, title: h ? h.textContent.trim() : 'the front page', list: list })); } catch (err) {}
+      });
+      return;
+    }
+    var st; try { st = JSON.parse(sessionStorage.getItem(SK) || 'null'); } catch (e) {}
+    if (!st || !st.list) return;
+    var here = norm(location.href), i = st.list.indexOf(here); if (i < 0) return;
+    var prev = i > 0 ? st.list[i - 1] : null, next = i < st.list.length - 1 ? st.list[i + 1] : null;
+    function toList() { try { sessionStorage.setItem(SK + '-back', JSON.stringify({ url: st.from, y: st.y })); } catch (e) {} location.href = st.from; }
+    var art = d.querySelector('main article'); if (!art) return;
+    var nav = d.createElement('nav'); nav.className = 'seq'; nav.setAttribute('aria-label', 'Through ' + st.title);
+    nav.innerHTML = '<a data-k="prev"></a><span><a data-k="list"></a> <small></small></span><a data-k="next"></a>';
+    var A = function (k) { return nav.querySelector('[data-k="' + k + '"]'); };
+    A('list').textContent = st.title; A('list').href = st.from; A('list').onclick = function (e) { e.preventDefault(); toList(); };
+    nav.querySelector('small').textContent = (i + 1) + ' of ' + st.list.length;
+    if (prev) { A('prev').href = prev; A('prev').textContent = '← Before'; } else { A('prev').href = st.from; A('prev').textContent = '← Back'; A('prev').onclick = function (e) { e.preventDefault(); toList(); }; }
+    if (next) { A('next').href = next; A('next').textContent = 'Next →'; } else A('next').remove();
+    nav.title = 'The ← and → keys do this too';
+    art.parentNode.insertBefore(nav, art);
+    d.addEventListener('keydown', function (e) {
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || big) return;
+      var t = e.target; if (t.closest && t.closest('input, textarea, select, [contenteditable], .panel:not([hidden])')) return;
+      if (e.key === 'ArrowRight' && next) { e.preventDefault(); location.href = next; }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); if (prev) location.href = prev; else toList(); }
+    });
+  })();
 })();

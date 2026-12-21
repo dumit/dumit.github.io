@@ -495,3 +495,46 @@ article.withside { display: grid; grid-template-columns: minmax(0, 44rem) minmax
 /* a thing that goes straight to another site ("direct") */
 .rgo { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; } .rgo:hover { color: var(--title); }
 :is(.ct, .rt) .ext { font-size: .85em; opacity: .75; }
+
+/* ---------- tags near the top of the front page (look.tagsat: bottom | cloud | words | button) */
+.tagnear { display: none; }
+html[data-tagsat="cloud"] .tagcloud, html[data-tagsat="words"] .tagwords { display: block; }
+html[data-tagsat="button"] .tagsbtn { display: inline-block; }
+.tagcloud, .tagwords { margin: 0; font-family: var(--body); line-height: 1.35; text-wrap: balance; }
+.tagcloud a, .tagwords a { color: var(--muted); text-decoration: none; white-space: nowrap; }
+.tagcloud a:hover, .tagwords a:hover { color: var(--title); text-decoration: underline; }
+.tagcloud { margin-top: .9rem; max-width: 24rem; font-size: calc(.74rem + .32rem * var(--w, .5)); }
+.tagcloud a { font-size: inherit; opacity: calc(.6 + .4 * var(--w, .5)); margin-left: .45em; }
+.tagwords { flex: 0 1 11rem; min-width: 0; padding-top: .45rem; font-size: .78rem; opacity: .72; }
+.tagwords a { display: inline-block; margin-left: .55em; }
+.tagwords:hover { opacity: 1; }
+html[data-tagsat="button"] .mast .util { position: relative; width: 100%; }
+.tagsbtn summary { list-style: none; }
+.tagsbtn summary::-webkit-details-marker { display: none; }
+.tagsbtn summary::after { content: " +"; } .tagsbtn[open] summary::after { content: " –"; }
+.tagsbtn[open] summary { border-color: var(--title); color: var(--title); }
+.tagpop { position: absolute; z-index: 6; left: 0; right: 0; top: calc(100% + .4rem); min-width: min(18rem, 88vw); text-align: left; background: var(--bg); border: 1px solid var(--title); padding: .8rem .8rem .5rem; box-shadow: 0 10px 30px rgba(0,0,0,.3); }
+.tagpop p { margin: 0 0 .3rem; font-size: .85rem; }
+:is([data-tiles="rows"], [data-tiles="type"], [data-tiles="masonry"]) .tagwords { text-align: left; }
+@media (max-width: 560px) { .tagwords { display: none !important; } }
+@media print { .tagnear { display: none !important; } }
+
+/* ---------- a picture on a page, clicked: shown whole and large (site.js) */
+img.canbig { cursor: zoom-in; }
+[data-page="hero"] article:has(> .lead) > .arthead { cursor: zoom-in; }
+[data-page="hero"] article:has(> .lead) > .arthead :is(a, button) { cursor: pointer; }
+.bigpic { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.88); display: grid; place-items: center; padding: 3rem 1rem 1rem; cursor: zoom-out; }
+.bigpic figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: .8rem; max-height: 100%; }
+.bigpic img { display: block; max-width: min(96vw, 1800px); max-height: calc(100vh - 8rem); width: auto; height: auto; object-fit: contain; background: #fff; }
+.bigpic figcaption { color: #eee; font-size: .95rem; max-width: 50rem; text-align: center; line-height: 1.45; }
+.bigpic figcaption:empty { display: none; }
+.bigx { position: fixed; top: .6rem; right: .9rem; font: 2.2rem/1 system-ui, sans-serif; color: #fff; background: none; border: 0; cursor: pointer; padding: .2rem .5rem; }
+.bigx:focus-visible { outline: 2px solid #fff; }
+@media print { .bigpic { display: none; } }
+
+/* ---------- ← → through the guide, tag or section the page was opened from (site.js) */
+.seq { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; font-size: .85rem; color: var(--muted); border-bottom: 1px solid var(--line); padding: 0 0 .5rem; margin: 0 0 1.2rem; }
+.seq a { color: var(--muted); text-decoration: none; } .seq a:hover { color: var(--title); text-decoration: underline; }
+.seq span { text-align: center; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.seq [data-k="next"] { margin-left: auto; }
+@media print { .seq { display: none; } }
